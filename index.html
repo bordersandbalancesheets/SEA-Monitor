@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Southeast Asia Monitor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#185FA5;--green:#1D9E75;--teal:#5DCAA5;--sky:#378ADD;
+  --purple:#7F77DD;--red:#E24B4A;--amber:#BA7517;--orange:#C47F0A;
+  --gray:#444441;--lgray:#D3D1C7;--bg:#F7F6F2;--surface:#FFFFFF;
+  --muted:#888780;--border:#E2E0D8;--ink:#2C2C2A;
+  --font-sans:'Inter','Helvetica Neue',Arial,sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--ink);line-height:1.65;font-size:15px;}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap');
+
+/* Layout */
+.container{max-width:1080px;margin:0 auto;padding:0 2rem;}
+section{padding:4rem 0 3rem;}
+section+section{border-top:1px solid var(--border);}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:100;background:rgba(247,246,242,0.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:0.75rem 0;}
+nav .inner{display:flex;align-items:center;gap:1.5rem;max-width:1080px;margin:0 auto;padding:0 2rem;}
+nav .logo{font-size:13px;font-weight:600;color:var(--blue);letter-spacing:0.05em;text-transform:uppercase;white-space:nowrap;}
+nav .links{display:flex;gap:0.1rem;flex-wrap:wrap;}
+nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:4px;transition:background 0.15s,color 0.15s;white-space:nowrap;}
+nav a:hover{color:var(--ink);background:var(--border);}
+
+/* Hero */
+.hero{padding:5rem 0 4rem;background:linear-gradient(180deg,#EEF4FB 0%,var(--bg) 100%);border-bottom:1px solid var(--border);}
+.hero-eyebrow{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;}
+.hero h1{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;color:var(--ink);margin-bottom:1.25rem;max-width:700px;}
+.hero-sub{font-size:16px;color:var(--muted);max-width:600px;margin-bottom:2rem;line-height:1.6;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:0.5rem;}
+.pill{display:inline-block;font-size:11px;font-weight:500;padding:3px 10px;border-radius:100px;border:1px solid;}
+.pill-blue{border-color:var(--blue);color:var(--blue);background:#E6F1FB;}
+.pill-orange{border-color:var(--amber);color:var(--amber);background:#FAEEDA;}
+.pill-red{border-color:var(--red);color:var(--red);background:#FCEBEB;}
+
+/* Section headers */
+.sec-label{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);margin-bottom:0.5rem;}
+h2{font-family:'DM Serif Display',Georgia,serif;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;color:var(--ink);margin-bottom:0.75rem;}
+h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:0.5rem;}
+.lead{font-size:15px;color:#5F5E5A;max-width:720px;margin-bottom:2rem;line-height:1.7;}
+
+/* Two-col intro layout */
+.intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem;}
+@media(max-width:680px){.intro-grid{grid-template-columns:1fr;}}
+.intro-text{font-size:14px;color:#5F5E5A;line-height:1.75;}
+.intro-text p+p{margin-top:0.75rem;}
+
+/* Stat strip */
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:2rem;}
+.stat-cell{padding:1rem 1.25rem;background:var(--surface);border-right:1px solid var(--border);}
+.stat-cell:last-child{border-right:none;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;}
+.stat-num{font-size:22px;font-weight:600;}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* Country rating cards */
+.rating-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1.5rem;}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;border-left:4px solid var(--c,#185FA5);}
+.rcard:hover{box-shadow:0 3px 16px rgba(0,0,0,0.06);}
+.rcard-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.6rem;}
+.rcard-name{font-size:14px;font-weight:600;color:var(--ink);}
+.rcard-sub{font-size:10.5px;color:var(--muted);margin-top:1px;}
+.rat-row{display:flex;gap:10px;flex-wrap:wrap;margin:0.7rem 0;}
+.rat-chip{display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+.rat-agency{font-size:9.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;}
+.rat{font-size:14px;font-weight:700;padding:5px 13px;border-radius:6px;letter-spacing:0.01em;white-space:nowrap;}
+.ra{background:#E6F1FB;color:#0C447C;}
+.rb{background:#EAF3DE;color:#3B6D11;}
+.rc{background:#EEEDFE;color:#3C3489;}
+.rd{background:#FAEEDA;color:#633806;}
+.re{background:#FCEBEB;color:#791F1F;}
+.rn{background:#F1EFE8;color:#888780;}
+.rcard-rows{display:flex;flex-direction:column;gap:3px;margin-top:0.6rem;padding-top:0.6rem;border-top:1px solid var(--border);}
+.rcard-row{display:flex;justify-content:space-between;font-size:11.5px;}
+.rk{color:var(--muted);}
+.rv{font-weight:500;color:var(--ink);}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:4px;margin-top:0.5rem;}
+.bw{background:#FAEEDA;color:#633806;}
+.bo{background:#EAF3DE;color:#3B6D11;}
+.br{background:#FCEBEB;color:#791F1F;}
+.bi{background:#E6F1FB;color:#0C447C;}
+.bp{background:#EEEDFE;color:#3C3489;}
+.ba{background:#FFF5E0;color:#7A4E00;}
+
+/* Chart panels */
+.chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-top:1.5rem;}
+.chart-panel h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:0.25rem;}
+.chart-caption{font-size:11.5px;color:var(--muted);margin-bottom:1rem;}
+.chart-wrap{position:relative;width:100%;}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:0.75rem;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.ldot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.5rem;}
+@media(max-width:680px){.chart-grid-2{grid-template-columns:1fr;}}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin-top:1.25rem;border-radius:12px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{background:var(--blue);color:white;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:10px 14px;text-align:left;}
+thead th:first-child{border-radius:11px 0 0 0;}
+thead th:last-child{border-radius:0 11px 0 0;}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:nth-child(even) td{background:#FAFAF7;}
+tbody tr:hover td{background:#F0EEE8;}
+td.ctry{font-weight:600;white-space:nowrap;}
+td.num{font-weight:600;font-size:14px;}
+
+/* Tabs */
+.tabs-nav{display:flex;border-bottom:2px solid var(--border);gap:0;margin-bottom:1.5rem;overflow-x:auto;}
+.tab-btn{font-size:13px;font-weight:500;padding:10px 18px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:color 0.15s,border-color 0.15s;white-space:nowrap;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab-btn:hover:not(.active){color:var(--ink);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* Risk bars */
+.risk-row{display:flex;align-items:center;gap:12px;margin:6px 0;}
+.risk-label{font-size:13px;font-weight:500;width:110px;flex-shrink:0;}
+.risk-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.risk-fill{height:8px;border-radius:4px;}
+.risk-val{font-size:12px;font-weight:600;color:var(--ink);width:36px;text-align:right;}
+
+/* Reserves bars */
+.resbar-row{display:flex;align-items:center;gap:10px;margin:7px 0;}
+.resbar-label{font-size:12px;font-weight:500;color:var(--ink);width:90px;flex-shrink:0;}
+.resbar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.resbar-fill{height:8px;border-radius:4px;}
+.resbar-val{font-size:12px;color:var(--muted);width:110px;text-align:right;}
+
+/* Fiscal bars */
+.fbar-row{display:flex;align-items:center;gap:10px;margin:5px 0;}
+.fbar-label{font-size:12px;color:var(--muted);width:100px;flex-shrink:0;}
+.fbar-track{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden;position:relative;}
+.fbar-fill{height:7px;border-radius:4px;}
+.fbar-val{font-size:12px;font-weight:600;color:var(--ink);min-width:80px;text-align:right;}
+
+/* Conclusion cards */
+.conclusion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-top:1.5rem;}
+.conclusion-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;border-top:3px solid var(--ca,var(--blue));}
+.conclusion-card h4{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:0.5rem;}
+.conclusion-card p{font-size:13px;color:#5F5E5A;line-height:1.65;}
+
+/* Sources */
+.sources-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-top:1.25rem;}
+.source-block{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;}
+.source-block h4{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--blue);margin-bottom:0.5rem;}
+.source-block p{font-size:11.5px;color:var(--muted);line-height:1.65;}
+
+/* Footer */
+footer{background:var(--ink);color:var(--lgray);padding:2.5rem 0;font-size:12px;margin-top:4rem;}
+footer .inner{max-width:1080px;margin:0 auto;padding:0 2rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+
+/* Responsive */
+@media(max-width:640px){
+  .container,nav .inner,footer .inner{padding:0 1rem;}
+  section{padding:2.5rem 0 2rem;}
+  nav .links{display:none;}
+  .stat-strip{grid-template-columns:repeat(2,1fr);}
+  .stat-cell{border-bottom:1px solid var(--border);}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+
+/* Trade product badges */
+.tbadge{display:inline-block;font-size:10.5px;font-weight:500;padding:2px 8px;border-radius:4px;margin:2px 2px 2px 0;white-space:nowrap;}
+.tb-tech{background:#E6F1FB;color:#0C447C;}
+.tb-energy{background:#FAEEDA;color:#633806;}
+.tb-agri{background:#EAF3DE;color:#3B6D11;}
+.tb-mfg{background:#F1EFE8;color:#444441;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <span class="logo">Southeast Asia Monitor</span>
+    <div class="links">
+      <a href="#ratings">Ratings</a>
+      <a href="#debt">Debt &amp; Fiscal</a>
+      <a href="#reserves">Currency &amp; Reserves</a>
+      <a href="#trade">Trade &amp; Geopolitics</a>
+      <a href="#synthesis">Synthesis</a>
+      <a href="#sources">Sources</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-eyebrow">Research Dashboard · June 2026</div>
+    <h1>Southeast Asia<br>Monitor</h1>
+    <p class="hero-sub">A macroeconomic and geopolitical risk briefing for investors, businesses, and policymakers navigating Southeast Asia — covering sovereign creditworthiness, debt sustainability, currency resilience, and the structural forces reshaping the regional investment landscape in 2026.</p>
+    <div class="hero-meta">
+      <span class="pill pill-blue">IMF Art. IV 2025–26</span>
+      <span class="pill pill-orange">Hormuz closed Feb 2026</span>
+      <span class="pill pill-blue">US tariff deals Jul 2025</span>
+      <span class="pill pill-blue">MY · ID · VN · TH · LA · PH · KH · BN · TL</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: CREDIT RATINGS -->
+<section id="ratings">
+<div class="container">
+  <div class="sec-label">Section 1</div>
+  <h2>Sovereign Credit Ratings</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:1.25rem;margin-top:-0.25rem;">Ratings as of June 2026. Subject to change — verify against agency portals for live data.</p>
+
+  <div class="intro-grid">
+    <div class="intro-text">
+      <p>Of the nine countries, Brunei and Malaysia carry A-range ratings, five sit in the BBB investment-grade band, Vietnam is sub-investment grade despite the lowest debt ratio in the group, and Laos remains in distressed CCC territory. Cambodia and Timor-Leste have limited or no agency coverage. The divergence between debt levels and ratings — most dramatically in Vietnam and Indonesia — reveals how much institutional quality and governance matter relative to raw fiscal numbers.</p>
+    </div>
+    <div class="intro-text">
+      <p>Three signals stand out in June 2026. First, Indonesia carries negative outlooks from both Moody's and Fitch despite manageable debt — the agencies are flagging governance and policy predictability, not fiscal arithmetic. Second, the Philippines has a split signal: S&amp;P positive while Fitch is negative, reflecting a genuine disagreement about whether growth momentum or energy shock exposure dominates the near-term outlook. Third, Laos's S&amp;P positive outlook is the most surprising development — a sign that the debt stabilisation path is being acknowledged, even as the IMF still classifies it as in debt distress.</p>
+    </div>
+  </div>
+
+  <!-- Rating grouped bar chart -->
+  <div class="chart-panel">
+    <h3>Moody's, S&amp;P &amp; Fitch ratings by country</h3>
+    <p class="chart-caption">As of June 2026. Three bars per country — one per agency. Y-axis = rating scale. Dashed line = investment grade floor (BBB−/Baa3). Cambodia not rated by S&amp;P or Fitch.</p>
+    <div class="legend">
+      <span><span class="ldot" style="background:#1B3A6B;"></span>Moody's</span>
+      <span><span class="ldot" style="background:#4A7FB5;"></span>S&amp;P</span>
+      <span><span class="ldot" style="background:#8EB4D4;"></span>Fitch</span>
+    </div>
+    <div class="chart-wrap" style="height:300px;"><canvas id="ratingGroupChart"></canvas></div>
+  </div>
+
+  <!-- Rating cards -->
+  <div class="rating-grid" style="margin-top:1.5rem;">
+
+    <div class="rcard" style="--c:#185FA5;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Malaysia</div><div class="rcard-sub">Strongest rated in group</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat ra">A3 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat ra">A− Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rb">BBB+ Stable</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Consensus</span><span class="rv">Solid IG; all stable</span></div>
+        <div class="rcard-row"><span class="rk">Key constraint</span><span class="rv">Debt above 60% statutory ceiling</span></div>
+        <div class="rcard-row"><span class="rk">Upgrade path</span><span class="rv">Requires fiscal consolidation</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — 2025 · S&amp;P — 2025 · Fitch — 2025</span></div>
+      </div>
+      <span class="badge bi">All three agencies: Stable</span>
+    </div>
+
+    <div class="rcard" style="--c:#378ADD;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Thailand</div><div class="rcard-sub">Fitch negative; Moody's upgraded to stable Apr 2026</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rb">Baa1 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rb">BBB+ Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rb">BBB+ <span style="color:#E24B4A;">Neg</span></span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Consensus</span><span class="rv">Strong IG; Fitch cautious</span></div>
+        <div class="rcard-row"><span class="rk">Key risk</span><span class="rv">Rising debt + Hormuz shock</span></div>
+        <div class="rcard-row"><span class="rk">Review timing</span><span class="rv">Moody's/Fitch 2026 watch</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — Apr 2026 · S&amp;P — 2025 · Fitch — 2025</span></div>
+      </div>
+      <span class="badge bw">Fitch negative outlook</span>
+    </div>
+
+    <div class="rcard" style="--c:#7F77DD;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Philippines</div><div class="rcard-sub">Split signal — S&amp;P vs Fitch</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rc">Baa2 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rb">BBB+ <span style="color:#1D9E75;">Pos</span></span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rc">BBB <span style="color:#E24B4A;">Neg</span></span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">S&amp;P view</span><span class="rv">Growth &amp; revenue: upgrade path</span></div>
+        <div class="rcard-row"><span class="rk">Fitch view</span><span class="rv">Energy shock + 20-yr debt high</span></div>
+        <div class="rcard-row"><span class="rk">Swing factor</span><span class="rv">Fiscal credibility post-Hormuz</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — Aug 2024 · S&amp;P — Nov 2025 · Fitch — Apr 2026</span></div>
+      </div>
+      <span class="badge bp">S&amp;P positive · Fitch negative</span>
+    </div>
+
+    <div class="rcard" style="--c:#1D9E75;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Indonesia</div><div class="rcard-sub">Low debt, governance drag</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rc">Baa2 <span style="color:#E24B4A;">Neg</span></span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rc">BBB Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rc">BBB <span style="color:#E24B4A;">Neg</span></span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Consensus</span><span class="rv">IG but 2-of-3 negative</span></div>
+        <div class="rcard-row"><span class="rk">Key risk</span><span class="rv">Danantara SOE governance</span></div>
+        <div class="rcard-row"><span class="rk">Paradox</span><span class="rv">39.8% debt, negative outlook</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — Feb 2026 · S&amp;P — 2025 · Fitch — Mar 2026</span></div>
+      </div>
+      <span class="badge bw">Moody's &amp; Fitch: Negative</span>
+    </div>
+
+    <div class="rcard" style="--c:#5DCAA5;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Vietnam</div><div class="rcard-sub">Sub-IG despite lowest debt</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rd">Ba2 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rd">BB+ Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rd">BB+ Stable</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Consensus</span><span class="rv">Sub-IG; all stable</span></div>
+        <div class="rcard-row"><span class="rk">Constraint</span><span class="rv">Governance + banking sector</span></div>
+        <div class="rcard-row"><span class="rk">IG target</span><span class="rv">2030</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — Jun 2025 · S&amp;P — Aug 2025 · Fitch — Jun 2025</span></div>
+      </div>
+      <span class="badge bw">31.3% debt yet sub-investment grade</span>
+    </div>
+
+    <div class="rcard" style="--c:#C47F0A;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Cambodia</div><div class="rcard-sub">Single agency coverage only</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rd">B2 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rn">Not rated</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rn">Not rated</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Key risk</span><span class="rv">49% US tariff; no deal</span></div>
+        <div class="rcard-row"><span class="rk">Structural</span><span class="rv">80% exports: garments</span></div>
+        <div class="rcard-row"><span class="rk">FDI</span><span class="rv">China 70%+; limited hedge</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — Apr 2026 (Stable) · S&amp;P — not rated · Fitch — not rated</span></div>
+      </div>
+      <span class="badge" style="background:#FAEEDA;color:#633806;">B2 Stable (Apr 2026) · Moody's only</span>
+    </div>
+
+    <div class="rcard" style="--c:#E24B4A;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Laos</div><div class="rcard-sub">Distressed but stabilising</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat re">Caa2 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat re">CCC+ <span style="color:#1D9E75;">Pos</span></span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat re">CCC+ Stable</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">IMF classification</span><span class="rv">In debt distress</span></div>
+        <div class="rcard-row"><span class="rk">S&amp;P signal</span><span class="rv">Positive — ratio declining</span></div>
+        <div class="rcard-row"><span class="rk">Key dependency</span><span class="rv">China deferral reliance</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — 2025 · S&amp;P — Oct 2025 · Fitch — Oct 2025</span></div>
+      </div>
+      <span class="badge br">In debt distress · improving slowly</span>
+    </div>
+
+    <div class="rcard" style="--c:#0B7A75;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Brunei</div><div class="rcard-sub">High-income oil state · near zero debt</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat ra">A2 Stable</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rn">Not rated</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rn">Not rated</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Govt debt/GDP</span><span class="rv">~2.3% (2024)</span></div>
+        <div class="rcard-row"><span class="rk">Fiscal deficit</span><span class="rv">~12.5% GDP FY2024</span></div>
+        <div class="rcard-row"><span class="rk">Key risk</span><span class="rv">O&amp;G revenue dependence</span></div>
+        <div class="rcard-row"><span class="rk">Last reviewed</span><span class="rv" style="color:var(--muted);font-size:11px;">Moody's — 2024/25 · S&amp;P — not rated · Fitch — not rated</span></div>
+      </div>
+      <span class="badge bi">A2 Stable · Moody's only coverage</span>
+    </div>
+
+    <div class="rcard" style="--c:#888780;">
+      <div class="rcard-head">
+        <div><div class="rcard-name">Timor-Leste</div><div class="rcard-sub">No sovereign rating — Petroleum Fund state</div></div>
+      </div>
+      <div class="rat-row">
+        <div class="rat-chip"><span class="rat-agency">Moody's</span><span class="rat rn">Not rated</span></div>
+        <div class="rat-chip"><span class="rat-agency">S&amp;P</span><span class="rat rn">Not rated</span></div>
+        <div class="rat-chip"><span class="rat-agency">Fitch</span><span class="rat rn">Not rated</span></div>
+      </div>
+      <div class="rcard-rows">
+        <div class="rcard-row"><span class="rk">Fiscal balance</span><span class="rv">−43.5% GDP (2024)</span></div>
+        <div class="rcard-row"><span class="rk">External debt</span><span class="rv">~$290M (minimal)</span></div>
+        <div class="rcard-row"><span class="rk">O&amp;G status</span><span class="rv">Production halted; Bayu-Undan depleted</span></div>
+        <div class="rcard-row"><span class="rk">Coverage</span><span class="rv" style="color:var(--muted);font-size:11px;">No Moody's · S&amp;P · Fitch coverage</span></div>
+      </div>
+      <span class="badge" style="background:#F1EFE8;color:#888780;">Unrated · Petroleum Fund dependent</span>
+    </div>
+
+  </div>
+
+</div>
+</section>
+
+<!-- SECTION 2: DEBT & FISCAL -->
+<section id="debt">
+<div class="container">
+  <div class="sec-label">Section 2</div>
+  <h2>Sovereign Debt Profiles &amp; Fiscal Spillover</h2>
+
+  <div class="intro-grid">
+    <div class="intro-text">
+      <p>The group spans an extraordinary range — from Laos at 82% (declining from a 131% peak driven by BRI infrastructure debt) to Brunei at just 2.3% (essentially debt-free, with its fiscal deficit funded by sovereign wealth). The middle tier — Malaysia, Thailand, Philippines — clusters around 63–65%, all at or above the informal 60% IMF threshold. Indonesia at 39.8% has the most headroom among the larger economies.</p>
+    </div>
+    <div class="intro-text">
+      <p>The Hormuz closure (Feb 28, 2026) is the defining near-term fiscal shock. Budgets built on $65/bbl oil are absorbing $100+ crude, invalidating every subsidy, revenue, and deficit assumption in the region. Malaysia's Budget 2026 is the starkest case: the fuel subsidy bill has grown from RM 700M to RM 4–7B per month, pushing the full-year bill to RM 58.4B against a RM 15B allocation — enough to stall its path toward the 60% Fiscal Responsibility Act ceiling target.</p>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <h3>Debt-to-GDP trend, 2019–2025</h3>
+    <p class="chart-caption">IMF Article IV data. Dashed line = 60% threshold. Brunei and Timor-Leste excluded (near-zero formal debt / Petroleum Fund state — see table below).</p>
+    <div class="legend">
+      <span><span class="ldot" style="background:#0B2C54;"></span>Laos</span>
+      <span><span class="ldot" style="background:#154F8A;"></span>Thailand</span>
+      <span><span class="ldot" style="background:#1E6BB5;"></span>Malaysia</span>
+      <span><span class="ldot" style="background:#2E85CC;"></span>Philippines</span>
+      <span><span class="ldot" style="background:#4A9FD4;"></span>Indonesia</span>
+      <span><span class="ldot" style="background:#6FB8DC;"></span>Vietnam</span>
+      <span><span class="ldot" style="background:#96CDE6;"></span>Cambodia</span>
+    </div>
+    <div class="chart-wrap" style="height:320px;"><canvas id="trendChart"></canvas></div>
+  </div>
+
+  <div class="chart-panel">
+    <h3>Main debt drivers by country</h3>
+    <p class="chart-caption">Primary structural factors behind each country's debt level and trajectory.</p>
+    <div id="debt-drivers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:0.5rem;"></div>
+  </div>
+
+  <!-- Debt table -->
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Country</th><th>Latest Debt/GDP</th><th>Change since 2019</th><th>Ceiling</th><th>Trajectory</th><th>Government management</th></tr></thead>
+      <tbody>
+        <tr><td class="ctry">Malaysia</td><td class="num" style="color:#1E6BB5;">64.6%</td><td style="color:#E24B4A;">+12.2 pp</td><td>60% (Fiscal Responsibility Act 2023)</td><td>Above ceiling; Hormuz subsidy bill RM 58.4B vs RM 15B budgeted</td><td>Subsidy rationalisation underway (RON95 retargeting); expanded SST revenue; Fiscal Responsibility Act 2023 mandates consolidation to 60% by 2030</td></tr>
+        <tr><td class="ctry">Thailand</td><td class="num" style="color:#154F8A;">64.8%</td><td style="color:#E24B4A;">+23.3 pp</td><td>70% statutory</td><td>IMF urges reinstate 60% cap; ceiling breach risk by 2027; Fitch negative</td><td>Weak revenue mobilisation; social spending rising; IMF recommends medium-term fiscal framework with binding 60% ceiling</td></tr>
+        <tr><td class="ctry">Philippines</td><td class="num" style="color:#2E85CC;">63.2%</td><td style="color:#E24B4A;">+23.6 pp</td><td>None formal</td><td>20-yr high; deficit narrowing from 8.6% peak toward 3.8% by 2028</td><td>Consolidation path credible; "Build, Better, More" infrastructure spending targeted; debt service charges key risk as maturities roll</td></tr>
+        <tr><td class="ctry">Indonesia</td><td class="num" style="color:#4A9FD4;">39.8%</td><td style="color:#E24B4A;">+6.1 pp</td><td>60% legal</td><td>Ample headroom; but energy subsidy &gt;IDR 200T/yr and Danantara below-line activity</td><td>Legal 60% ceiling provides discipline; commodity windfall (2022–23) helped; Prabowo administration expanding social spending. Note: CEIC/IMF show 38.8% end-2024; 39.8% reflects MoF mid-2025 figure.</td></tr>
+        <tr><td class="ctry">Vietnam</td><td class="num" style="color:#6FB8DC;">31.3%</td><td style="color:#1D9E75;">−11.7 pp</td><td>65% (govt target)</td><td>Declining from 47.9% peak; tight fiscal discipline; deficit 1.5% GDP 2024</td><td>Best performer in group; expenditure restraint + strong GDP growth denominator effect; banking sector NPLs remain a contingent risk</td></tr>
+        <tr><td class="ctry" style="color:#96CDE6;">Cambodia</td><td class="num" style="color:#96CDE6;">26.6%</td><td style="color:#E24B4A;">+5.6 pp</td><td>None formal</td><td>Stable below 30%; 99% external creditors; no domestic bond market</td><td>Prudent on paper; but tax incentive regime limits revenue base; real estate NPLs ~7.2% a contingent liability; graduation from LDC status removes concessional access</td></tr>
+        <tr><td class="ctry" style="color:#E24B4A;">Laos</td><td class="num" style="color:#E24B4A;">82%</td><td style="color:#E24B4A;">+17 pp (from 2019; peak 131%)</td><td>N/A</td><td>Declining from 131% peak; IMF: in debt distress; survival depends on China deferrals</td><td>Mandatory forex repatriation, fiscal surplus 2024; but restructuring requires sustained Chinese forbearance — no independent path to exit distress</td></tr>
+        <tr><td class="ctry" style="color:#0B7A75;">Brunei</td><td class="num" style="color:#0B7A75;">~2.3%</td><td style="color:#888780;">~Flat</td><td>None formal</td><td>Near-zero formal debt; but fiscal deficit ~12.5% GDP funded by sovereign wealth</td><td>Brunei Investment Agency (est. $40B+) provides buffer; long-term challenge is O&amp;G revenue decline without a diversified tax base or capital markets</td></tr>
+        <tr><td class="ctry" style="color:#888780;">Timor-Leste</td><td class="num" style="color:#888780;">~3%</td><td style="color:#888780;">Minimal</td><td>None formal</td><td>Minimal formal debt; but −43.5% fiscal deficit drawn from Petroleum Fund</td><td>Petroleum Fund (~$18B) is the entire fiscal buffer; at current drawdown pace it depletes within 15–20 years; Greater Sunrise gas field development is the only structural solution</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</section>
+
+<!-- SECTION 3: CURRENCY & RESERVES -->
+<section id="reserves">
+<div class="container">
+  <div class="sec-label">Section 3</div>
+  <h2>Currency &amp; Foreign Exchange Reserves</h2>
+
+  <div class="intro-grid">
+    <div class="intro-text">
+      <p>Foreign exchange reserves are the first line of defence against external shocks: they fund import cover, support the currency during stress, and signal creditor confidence. The post-Hormuz environment has stressed all of these functions simultaneously — oil import bills are ballooning, currencies are under depreciation pressure, and central banks are intervening.</p>
+      <p>Thailand holds the largest reserve buffer in the group at $294B (Feb 2026, a record high), followed by the Philippines at $107B. Malaysia's ringgit was the strongest regional currency through 2025 (+8.15% YTD by November), in large part reflecting higher petroleum revenues. The rupiah was the worst performer (-3.5%), consistent with Moody's and Fitch negative outlooks.</p>
+    </div>
+    <div class="intro-text">
+      <p>Laos is the critical outlier: reserves of just $2.6B (Jun 2025) covering 3.1 months of imports — barely above the 3-month adequacy threshold. Vietnam's $84B looks comfortable in absolute terms but oil import costs at $100+/bbl are drawing them down quickly; the State Bank cut official reserves guidance to a &lt;20-day oil buffer, making physical supply the true constraint.</p>
+      <p>Indonesia's reserves have declined from a peak of $157B (Mar 2025) to $145B (May 2026), driven by currency stabilisation efforts as the rupiah came under pressure. Bank Indonesia has been selling USD to defend the currency, compressing the import cover buffer from ~7.8 to ~6.6 months.</p>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <h3>Gross foreign exchange reserves — latest available (USD billion)</h3>
+    <p class="chart-caption">Thailand Feb 2026; Malaysia Feb 2026; Philippines Jan 2026; Indonesia May 2026; Vietnam Dec 2025; Cambodia Dec 2025; Laos Jun 2025; Brunei 2024 est. Sources: central bank disclosures. Timor-Leste: Petroleum Fund ~$18B (separate from FX reserves).</p>
+    <div class="chart-wrap" style="height:240px;"><canvas id="reservesChart"></canvas></div>
+  </div>
+
+  <div class="chart-panel">
+    <h3>Import cover (months) &amp; currency trend vs. USD (2025 YTD)</h3>
+    <p class="chart-caption">Import cover from central bank disclosures. Currency YTD change as of Nov 2025 (ADB/Asian Bonds Online data).</p>
+    <div class="chart-wrap" style="height:240px;"><canvas id="currencyChart"></canvas></div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Country</th><th>FX Reserves (USD)</th><th>Import cover</th><th>G-G ratio¹</th><th>Currency (vs USD)</th><th>2025 YTD move</th><th>Key reserve dynamics</th></tr></thead>
+      <tbody>
+        <tr><td class="ctry">Thailand</td><td class="num" style="color:#378ADD;">$294B</td><td>~6.6 months</td><td style="color:#1D9E75;font-weight:600;">~2.5× ✓</td><td>Thai Baht (THB)</td><td style="color:#1D9E75;">+6.15% (stronger)</td><td>Record high reserves Feb 2026; strong export &amp; tourism recovery</td></tr>
+        <tr><td class="ctry">Malaysia</td><td class="num" style="color:#185FA5;">$128B</td><td>~5.5 months</td><td style="color:#BA7517;font-weight:600;">0.9× ⚠</td><td>Malaysian Ringgit (MYR)</td><td style="color:#1D9E75;">+8.15% (strongest regional)</td><td>G-G ratio of 0.9× is technical — ST external debt is dominated by interbank FX liquidity and MNC intra-group borrowings, not sovereign obligations. Federal govt offshore debt is &lt;3% of total external debt. MoF classifies sovereign external vulnerability as low.</td></tr>
+        <tr><td class="ctry">Philippines</td><td class="num" style="color:#7F77DD;">$107B</td><td>~7.5 months</td><td style="color:#1D9E75;font-weight:600;">4.0× ✓</td><td>Philippine Peso (PHP)</td><td style="color:#E24B4A;">−2.04% (weaker)</td><td>Strong G-G ratio of 4.0× (BSP Sep 2025); gold holdings at record; OFW remittance inflow</td></tr>
+        <tr><td class="ctry">Indonesia</td><td class="num" style="color:#1D9E75;">$145B</td><td>~6.6 months</td><td style="color:#1D9E75;font-weight:600;">~2.6× ✓</td><td>Indonesian Rupiah (IDR)</td><td style="color:#E24B4A;">−3.5% (weakest in region)</td><td>Down from $157B peak Mar 2025; BI intervening to stabilise IDR despite adequate G-G coverage</td></tr>
+        <tr><td class="ctry">Vietnam</td><td class="num" style="color:#5DCAA5;">$84B</td><td>~3.5 months</td><td style="color:#1D9E75;font-weight:600;">~2.3× ✓</td><td>Vietnamese Dong (VND)</td><td style="color:#E24B4A;">−3.28% (under pressure)</td><td>ST external debt ~$37B (27.9% of total); oil shock drawing reserves; G-G adequate but declining</td></tr>
+        <tr><td class="ctry" style="color:#C47F0A;">Cambodia</td><td class="num" style="color:#C47F0A;">$19.5B</td><td>~6 months</td><td style="color:#1D9E75;font-weight:600;">~High ✓</td><td>Riel (KHR) / USD</td><td style="color:#888780;">~Flat (dollarised)</td><td>External debt mostly concessional long-term; ST portion minimal; G-G ratio comfortable</td></tr>
+        <tr><td class="ctry" style="color:#E24B4A;">Laos</td><td class="num" style="color:#E24B4A;">$2.6B</td><td>3.1 months</td><td style="color:#E24B4A;font-weight:600;">&lt;0.3× ✗✗</td><td>Lao Kip (LAK)</td><td style="color:#888780;">+0.65% (stabilising)</td><td>Critically below threshold; China holds &gt;50% of ext. debt; survival depends on continued deferrals</td></tr>
+        <tr><td class="ctry" style="color:#0B7A75;">Brunei</td><td class="num" style="color:#0B7A75;">~$4B est.</td><td>~8+ months</td><td style="color:#888780;">N/A</td><td>Brunei Dollar (BND)</td><td style="color:#888780;">+4.88% (SGD-pegged)</td><td>Near-zero external debt; G-G not applicable; BIA sovereign wealth ~$40B+ underpins stability</td></tr>
+        <tr><td class="ctry" style="color:#888780;">Timor-Leste</td><td class="num" style="color:#888780;">~$0.8B</td><td>~4 months</td><td style="color:#888780;">N/A</td><td>USD (official)</td><td style="color:#888780;">N/A (dollarised)</td><td>Fully dollarised; minimal commercial external debt; Petroleum Fund ~$18B is the true buffer</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11px;color:var(--muted);padding:8px 14px;">¹ Greenspan-Guidotti ratio = FX reserves ÷ short-term external debt (≤1yr maturity). Rule of thumb: ≥1.0× is adequate; &lt;1.0× signals rollover vulnerability. Malaysia's 0.9× is flagged ⚠ rather than ✗ because the bulk of its ST external debt is private-sector interbank FX liquidity and MNC intra-group borrowings — not sovereign claims on BNM reserves. Federal government offshore debt is &lt;3% of Malaysia's total external debt. Sources: BNM (Malaysia, Oct 2025), BSP (Philippines, Sep 2025), Bank Indonesia, State Bank of Vietnam / ADB, AMRO (Laos). Thailand est. from BoT &amp; World Bank data.</p>
+  </div>
+
+  <!-- Reserve bar chart -->
+  <div class="chart-panel">
+    <h3>Import cover (months) — regional comparison</h3>
+    <p class="chart-caption">IMF adequacy benchmark is ~3 months. Laos is just above this floor.</p>
+    <div id="reserve-bars" style="margin-top:0.5rem;"></div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 4: TRADE & GEOPOLITICS -->
+<section id="trade">
+<div class="container">
+  <div class="sec-label">Section 4</div>
+  <h2>Trade Profiles &amp; Geopolitical Risk</h2>
+  <p class="lead">Three overlapping vectors are reshaping sovereign risk simultaneously: the Hormuz energy shock, the US tariff realignment, and China's deepening bilateral leverage. No country faces all three equally — the matrix of exposure is what drives divergence in the outlook.</p>
+
+  <!-- Trade composition table -->
+  <div class="chart-panel" style="margin-bottom:2rem;">
+    <h3>Trade composition — top export &amp; import products by country</h3>
+    <p class="chart-caption">Latest available 2024–25 data. Sources: national statistics offices, MATRADE, UN COMTRADE, World Bank.</p>
+    <div style="overflow-x:auto;">
+      <table style="font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="width:110px;">Country</th>
+            <th>Top exports</th>
+            <th>Top imports</th>
+            <th>Main trading partners</th>
+            <th>Trade balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ctry">Malaysia</td>
+            <td>
+              <span class="tbadge tb-tech">Semiconductors &amp; E&amp;E (40%)</span>
+              <span class="tbadge tb-energy">Petroleum &amp; LNG (11%)</span>
+              <span class="tbadge tb-agri">Palm oil (6%)</span>
+              <span class="tbadge tb-tech">Machinery (11%)</span>
+            </td>
+            <td>
+              <span class="tbadge tb-tech">Electronics &amp; parts</span>
+              <span class="tbadge tb-energy">Crude oil &amp; gas</span>
+              <span class="tbadge tb-mfg">Machinery &amp; equipment</span>
+              <span class="tbadge tb-mfg">Chemicals</span>
+            </td>
+            <td>China · Singapore · US · Japan · EU</td>
+            <td style="color:#1D9E75;font-weight:500;">Surplus ~$36B (2025)</td>
+          </tr>
+          <tr>
+            <td class="ctry">Indonesia</td>
+            <td>
+              <span class="tbadge tb-energy">Coal (top earner)</span>
+              <span class="tbadge tb-agri">Palm oil</span>
+              <span class="tbadge tb-mfg">Nickel &amp; minerals</span>
+              <span class="tbadge tb-agri">Rubber &amp; coffee</span>
+            </td>
+            <td>
+              <span class="tbadge tb-energy">Crude oil &amp; refined fuel</span>
+              <span class="tbadge tb-tech">Machinery &amp; electronics</span>
+              <span class="tbadge tb-mfg">Steel &amp; metal products</span>
+              <span class="tbadge tb-mfg">Chemicals &amp; plastics</span>
+            </td>
+            <td>China · US · India · Japan · Singapore</td>
+            <td style="color:#1D9E75;font-weight:500;">Surplus ~$32B (2024)</td>
+          </tr>
+          <tr>
+            <td class="ctry">Vietnam</td>
+            <td>
+              <span class="tbadge tb-tech">Electronics &amp; phones (~30%)</span>
+              <span class="tbadge tb-mfg">Machinery &amp; parts</span>
+              <span class="tbadge tb-mfg">Textiles &amp; garments</span>
+              <span class="tbadge tb-mfg">Footwear &amp; furniture</span>
+            </td>
+            <td>
+              <span class="tbadge tb-tech">Electronic components</span>
+              <span class="tbadge tb-mfg">Machinery &amp; equipment</span>
+              <span class="tbadge tb-mfg">Fabric &amp; raw textiles</span>
+              <span class="tbadge tb-energy">Petroleum products</span>
+            </td>
+            <td>US · China · South Korea · EU · Japan</td>
+            <td style="color:#1D9E75;font-weight:500;">Surplus ~$24B (2024)</td>
+          </tr>
+          <tr>
+            <td class="ctry">Thailand</td>
+            <td>
+              <span class="tbadge tb-tech">Electronics &amp; hard drives</span>
+              <span class="tbadge tb-mfg">Automobiles &amp; parts</span>
+              <span class="tbadge tb-mfg">Rubber &amp; chemicals</span>
+              <span class="tbadge tb-agri">Rice &amp; food products</span>
+            </td>
+            <td>
+              <span class="tbadge tb-energy">Crude oil (Qatar, UAE, Saudi)</span>
+              <span class="tbadge tb-tech">Electronics &amp; parts</span>
+              <span class="tbadge tb-mfg">Machinery &amp; equipment</span>
+              <span class="tbadge tb-mfg">Steel &amp; metals</span>
+            </td>
+            <td>China · US · Japan · Singapore · Hong Kong</td>
+            <td style="color:#1D9E75;font-weight:500;">Slight surplus (2024)</td>
+          </tr>
+          <tr>
+            <td class="ctry">Philippines</td>
+            <td>
+              <span class="tbadge tb-tech">Electronics &amp; semiconductors (~60%)</span>
+              <span class="tbadge tb-mfg">Machinery &amp; equipment</span>
+              <span class="tbadge tb-agri">Coconut oil &amp; tropical fruits</span>
+              <span class="tbadge tb-mfg">Garments</span>
+            </td>
+            <td>
+              <span class="tbadge tb-energy">Crude oil (98% from ME)</span>
+              <span class="tbadge tb-tech">Electronics &amp; components</span>
+              <span class="tbadge tb-mfg">Machinery &amp; transport equipment</span>
+              <span class="tbadge tb-agri">Cereals &amp; food</span>
+            </td>
+            <td>US · Japan · China · Hong Kong · Singapore</td>
+            <td style="color:#E24B4A;font-weight:500;">Deficit ~$49B (2024)</td>
+          </tr>
+          <tr>
+            <td class="ctry" style="color:#C47F0A;">Cambodia</td>
+            <td>
+              <span class="tbadge tb-mfg">Garments &amp; footwear (~80%)</span>
+              <span class="tbadge tb-agri">Rice &amp; cassava</span>
+              <span class="tbadge tb-mfg">Rubber</span>
+              <span class="tbadge tb-energy">Electricity (minor)</span>
+            </td>
+            <td>
+              <span class="tbadge tb-mfg">Fabric &amp; textile inputs</span>
+              <span class="tbadge tb-energy">Petroleum products</span>
+              <span class="tbadge tb-mfg">Machinery &amp; construction materials</span>
+              <span class="tbadge tb-agri">Food products</span>
+            </td>
+            <td>US · EU · China · Japan · ASEAN</td>
+            <td style="color:#E24B4A;font-weight:500;">Deficit (2024)</td>
+          </tr>
+          <tr>
+            <td class="ctry" style="color:#E24B4A;">Laos</td>
+            <td>
+              <span class="tbadge tb-energy">Electricity / hydropower</span>
+              <span class="tbadge tb-mfg">Copper &amp; minerals</span>
+              <span class="tbadge tb-agri">Rubber &amp; timber</span>
+              <span class="tbadge tb-agri">Coffee &amp; cassava</span>
+            </td>
+            <td>
+              <span class="tbadge tb-energy">Petroleum products</span>
+              <span class="tbadge tb-mfg">Machinery &amp; vehicles</span>
+              <span class="tbadge tb-agri">Food &amp; consumer goods</span>
+              <span class="tbadge tb-mfg">Construction materials</span>
+            </td>
+            <td>China · Thailand · Vietnam · Australia</td>
+            <td style="color:#1D9E75;font-weight:500;">Surplus 2024 (narrow)</td>
+          </tr>
+          <tr>
+            <td class="ctry" style="color:#0B7A75;">Brunei</td>
+            <td>
+              <span class="tbadge tb-energy">Crude oil (~45%)</span>
+              <span class="tbadge tb-energy">LNG (~40%)</span>
+              <span class="tbadge tb-energy">Refined petroleum</span>
+              <span class="tbadge tb-mfg">Chemical products</span>
+            </td>
+            <td>
+              <span class="tbadge tb-mfg">Machinery &amp; equipment</span>
+              <span class="tbadge tb-agri">Food &amp; beverages</span>
+              <span class="tbadge tb-mfg">Motor vehicles</span>
+              <span class="tbadge tb-mfg">Manufactured goods</span>
+            </td>
+            <td>Japan · South Korea · Australia · China · Singapore</td>
+            <td style="color:#1D9E75;font-weight:500;">Large surplus (O&amp;G driven)</td>
+          </tr>
+          <tr>
+            <td class="ctry" style="color:#888780;">Timor-Leste</td>
+            <td>
+              <span class="tbadge tb-energy">Oil &amp; gas (historically ~95%)</span>
+              <span class="tbadge tb-agri">Coffee (main non-oil export)</span>
+              <span class="tbadge tb-agri">Sandalwood &amp; spices</span>
+            </td>
+            <td>
+              <span class="tbadge tb-agri">Food &amp; beverages</span>
+              <span class="tbadge tb-mfg">Machinery &amp; vehicles</span>
+              <span class="tbadge tb-mfg">Construction materials</span>
+              <span class="tbadge tb-energy">Fuel</span>
+            </td>
+            <td>Indonesia · Australia · Singapore · China</td>
+            <td style="color:#E24B4A;font-weight:500;">Large deficit (oil halted)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="showTab(this,'hormuz')">🛢 Hormuz Closure</button>
+    <button class="tab-btn" onclick="showTab(this,'tariffs')">📦 US Tariffs</button>
+    <button class="tab-btn" onclick="showTab(this,'china')">🔗 China Trade &amp; BRI</button>
+  </div>
+
+  <!-- HORMUZ -->
+  <div class="tab-pane active" id="tab-hormuz">
+    <p style="font-size:14px;color:#5F5E5A;margin-bottom:1.25rem;max-width:720px;line-height:1.7;">On February 28, 2026, US and Israeli forces struck Iran. Within 48 hours the Strait of Hormuz — carrying ~20% of global oil and ~20% of LNG — was effectively closed. Houthis simultaneously resumed Red Sea attacks. Both major Middle East maritime corridors blocked for the first time in modern history. Brent surged past $120/bbl; QatarEnergy declared force majeure.</p>
+    <div style="margin-bottom:1.5rem;">
+      <h3 style="margin-bottom:0.75rem;font-size:14px;">Composite energy exposure score (0–100)</h3>
+      <div id="exposure-bars"></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Country</th><th>ME crude %</th><th>Reserve buffer</th><th>Key impact</th><th>LNG exposure</th><th>Fiscal response</th></tr></thead>
+        <tbody>
+          <tr><td class="ctry">Philippines</td><td>~98%</td><td>~60 days</td><td>Petrol +76%; 4-day govt workweek; exploring Russian crude</td><td>Moderate</td><td>Emergency energy fund; consumption limits</td></tr>
+          <tr><td class="ctry">Vietnam</td><td>~88%</td><td>&lt;20 days</td><td>Prices +19% despite 0% fuel tariff; shortages; panic buying</td><td>Low-Moderate</td><td>Fuel tariff 0%; WFH orders</td></tr>
+          <tr><td class="ctry">Thailand</td><td>~75%</td><td>~60 days</td><td>Rayong Olefins suspended; diesel frozen; WFH orders</td><td>High (Qatar 45% of LNG)</td><td>Diesel price cap; output cuts; export restrictions</td></tr>
+          <tr><td class="ctry">Malaysia</td><td>~70%</td><td>Moderate</td><td>Subsidy RM700M→RM4B+/month; RON95 quota cut; Budget blown</td><td>Moderate</td><td>RON95 quota; 2026 bill RM58.4B vs RM15B budgeted</td></tr>
+          <tr><td class="ctry">Indonesia</td><td>Mixed</td><td>~20 days</td><td>+IDR 6.7T per $1 oil rise; Pertamina reimbursement strain</td><td>Low-Moderate</td><td>Energy subsidy &gt;IDR 200T; WFH policy</td></tr>
+          <tr><td class="ctry" style="color:#C47F0A;">Cambodia</td><td>~80%</td><td>&lt;15 days</td><td>Fuel prices surged; garment factories: energy cost pressure</td><td>Very low</td><td>Minimal capacity; price pass-through to households</td></tr>
+          <tr><td class="ctry">Laos</td><td>Low (hydro)</td><td>Limited</td><td>Indirect: food/fertiliser chain; tourism drop</td><td>Very low</td><td>Limited capacity; dependent on neighbour flows</td></tr>
+          <tr><td class="ctry" style="color:#0B7A75;">Brunei</td><td>Net exporter</td><td>Ample (own O&amp;G)</td><td>Revenue windfall — Hormuz price spike boosts LNG &amp; crude export revenues</td><td>Exporter (LNG)</td><td>Benefits from shock; currency board stable; fiscal deficit narrows</td></tr>
+          <tr><td class="ctry" style="color:#888780;">Timor-Leste</td><td>~70% of needs</td><td>~4 months est.</td><td>Fuel price rises hit households; dollarised economy limits monetary response</td><td>Very low</td><td>No fiscal capacity; Petroleum Fund only buffer; long-term depletion risk</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TARIFFS -->
+  <div class="tab-pane" id="tab-tariffs">
+    <p style="font-size:14px;color:#5F5E5A;margin-bottom:1.25rem;max-width:720px;line-height:1.7;">US reciprocal tariffs announced April 2, 2025. 90-day pause followed; bilateral deals struck by July 2025. ASEAN exports to the US were 23% higher by September 2025 — the region captured $165B+ redirected from US–China trade. Net beneficiary overall, but gains are deeply uneven.</p>
+    <div class="chart-panel">
+      <h3>US tariff rates — announced vs. post-deal effective</h3>
+      <p class="chart-caption">Laos and Cambodia retained announced rates; no deal reached.</p>
+      <div class="chart-wrap" style="height:280px;"><canvas id="tariffChart"></canvas></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:1.25rem;">
+      <table>
+        <thead><tr><th>Country</th><th>Announced</th><th>Post-deal</th><th>US surplus 2024</th><th>Key sector</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="ctry">Vietnam</td><td style="color:#A32D2D;font-weight:600;">46%</td><td>~19%</td><td>$123.5B</td><td>Electronics, textiles, furniture</td><td><span class="badge bo">Signed Jul 2025</span></td></tr>
+          <tr><td class="ctry">Thailand</td><td style="color:#A32D2D;font-weight:600;">36%</td><td>~16%</td><td>~$46B</td><td>Hard drives, auto parts, chemicals</td><td><span class="badge bw">Partial deal</span></td></tr>
+          <tr><td class="ctry">Indonesia</td><td style="color:#BA7517;font-weight:600;">34%</td><td>~19%</td><td>~$18B</td><td>Palm oil, textiles, rubber, nickel</td><td><span class="badge bo">Signed Jul 2025</span></td></tr>
+          <tr><td class="ctry">Malaysia</td><td style="color:#BA7517;font-weight:600;">24%</td><td>~11% effective</td><td>$25B</td><td>Semiconductors (largely exempt), palm oil</td><td><span class="badge bw">Talks ongoing</span></td></tr>
+          <tr><td class="ctry">Philippines</td><td>~17%</td><td>~17%</td><td>$4.8B</td><td>Electronics, F-16 purchase offer</td><td><span class="badge bo">Signed Jul 2025</span></td></tr>
+          <tr><td class="ctry" style="color:#E24B4A;">Laos</td><td style="color:#A32D2D;font-weight:600;">48%</td><td style="color:#A32D2D;font-weight:600;">48% (no deal)</td><td>Minimal</td><td>Timber, garments; limited US exposure</td><td><span class="badge br">No deal</span></td></tr>
+          <tr><td class="ctry" style="color:#C47F0A;">Cambodia</td><td style="color:#A32D2D;font-weight:600;">49%</td><td style="color:#A32D2D;font-weight:600;">49% (no deal)</td><td>~$4.5B</td><td>Garments &amp; footwear (~80% of exports)</td><td><span class="badge br">No deal</span></td></tr>
+          <tr><td class="ctry" style="color:#0B7A75;">Brunei</td><td>24%</td><td>~24% (limited talks)</td><td>Minimal</td><td>LNG, crude; largely exempt energy commodities</td><td><span class="badge" style="background:#F1EFE8;color:#888780;">Minimal impact</span></td></tr>
+          <tr><td class="ctry" style="color:#888780;">Timor-Leste</td><td>~10% baseline</td><td>~10%</td><td>Negligible</td><td>Coffee; minimal manufactured exports</td><td><span class="badge" style="background:#F1EFE8;color:#888780;">Minimal impact</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CHINA -->
+  <div class="tab-pane" id="tab-china">
+    <p style="font-size:14px;color:#5F5E5A;margin-bottom:1.25rem;max-width:720px;line-height:1.7;">ASEAN–China bilateral trade reached $968B in 2024 vs. $555B for ASEAN–US. China is the #1 trading partner for all seven countries. Beyond trade, leverage operates through BRI debt, EV/battery supply chains, and — for Laos — direct creditor control over &gt;50% of external public debt.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Country</th><th>China trade posture</th><th>China leverage</th><th>BRI exposure</th><th>Strategic hedge</th></tr></thead>
+        <tbody>
+          <tr><td class="ctry">Malaysia</td><td>China #1 partner; 2025 ASEAN chair; GCC FTA launched</td><td>Moderate — semiconductor ties anchor US relationship</td><td>Limited; selective BRI</td><td>Playing both sides; chip supply chain anchors US</td></tr>
+          <tr><td class="ctry">Indonesia</td><td>China #1 partner; CEPA with EU Sep 2025; Eurasian FTA</td><td>High — nickel/EV supply chains; downstream investment</td><td>Growing; Jokowi-era legacy</td><td>All-azimuth; India, GCC, EU diversification</td></tr>
+          <tr><td class="ctry">Vietnam</td><td>Deep manufacturing integration; SCS tensions ongoing</td><td>High for supply chains; political friction over SCS</td><td>Limited; prefers ADB/WB multilateral</td><td>Cracking down on transshipment to protect US deal</td></tr>
+          <tr><td class="ctry">Thailand</td><td>Major Chinese tourist source; BRI railway corridor</td><td>Moderate; Chinese FDI in EVs and electronics</td><td>TH–Laos–China railway</td><td>Seeking US tariff deal; ASEAN centrality</td></tr>
+          <tr><td class="ctry">Philippines</td><td>SCS disputes strain ties; Marcos admin resetting bilaterals</td><td>Contested — US military alliance vs. China economy</td><td>Limited BRI; pivoting to US/Japan</td><td>Most US-aligned; F-16 purchase; Balikatan exercises</td></tr>
+          <tr><td class="ctry" style="color:#0B7A75;">Brunei</td><td>Quiet diplomacy; China is top LNG buyer; SCS overlapping claims managed cautiously</td><td>High economic dependency; China top trade partner; overlapping SCS claims muted</td><td>BRI port &amp; infrastructure investment; Muara port upgrade</td><td>Careful balance; US security guarantees implicit via Five Power Defence Arrangements</td></tr>
+          <tr><td class="ctry" style="color:#888780;">Timor-Leste</td><td>China is largest bilateral aid donor; infrastructure loans growing</td><td>Moderate — Chinese loans for roads, port, power; limited leverage vs. aid need</td><td>Tibar Bay Port (Chinese-built); road infrastructure</td><td>Balanced; maintains relations with Australia, US, Portugal; seeking ASEAN full membership</td></tr>
+          <tr><td class="ctry" style="color:#C47F0A;">Cambodia</td><td>Deeply China-aligned; Hun Manet admin maintains Beijing ties</td><td style="color:#C47F0A;font-weight:600;">Very high — China 70%+ of FDI; Ream Naval Base</td><td>Significant BRI; Phnom Penh–Sihanoukville expressway</td><td>Virtually none; most China-aligned in ASEAN</td></tr>
+          <tr><td class="ctry" style="color:#E24B4A;">Laos</td><td>Deeply integrated; L-C Railway since 2021</td><td style="color:#E24B4A;font-weight:600;">Critical — China &gt;50% external debt; deferrals ongoing</td><td style="color:#E24B4A;">BRI is core fiscal risk; distress is China-linked</td><td>Virtually none; dependent on Chinese goodwill</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 5: SYNTHESIS -->
+<section id="synthesis">
+<div class="container">
+  <div class="sec-label">Section 5</div>
+  <h2>Synthesis &amp; Conclusions</h2>
+  <p class="lead">Eight cross-cutting conclusions drawn from the combined ratings, debt, reserve, and geopolitical analysis — ordered from the most structurally significant to the most tactically urgent.</p>
+
+  <div class="conclusion-grid">
+    <div class="conclusion-card" style="--ca:#185FA5;">
+      <h4>The rating-debt paradox defines the group</h4>
+      <p>Vietnam (31.3% debt, sub-investment grade) and Indonesia (39.8% debt, negative outlooks from two agencies) demonstrate that fiscal arithmetic alone does not determine sovereign risk. Governance quality, institutional transparency, and policy predictability are doing more work in agency models than the debt stock itself.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#185FA5;">
+      <h4>Malaysia's exporter paradox</h4>
+      <p>The only net oil exporter in the group, yet the Hormuz closure has hit Malaysia harder per month than most importers. The fuel subsidy bill has grown nearly tenfold to RM 4–7B per month — because 70% of its refinery crude still comes from the Persian Gulf and the RON95 subsidy is politically untouchable. RM 58.4B in 2026 subsidies vs. RM 15B budgeted.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#5DCAA5;">
+      <h4>Vietnam's twin vulnerabilities</h4>
+      <p>The lowest debt ratio (31.3%) and the thinnest oil reserve buffer (&lt;20 days, 88% ME crude) coexist in the same economy. Low debt buys fiscal space to respond; physical supply is the binding constraint. The VND is also under depreciation pressure (−3.28% YTD), compressing import purchasing power exactly when oil costs are surging.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#1D9E75;">
+      <h4>Indonesia's governance divergence</h4>
+      <p>Two negative outlooks despite the lowest debt-to-GDP among the large economies. The concern is not arithmetic — it is the Danantara SOE governance structure, below-the-line investment distortions, and policy predictability under Prabowo. Rupiah is the weakest regional currency (−3.5%). Reserves are declining as Bank Indonesia intervenes to defend the currency.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#E24B4A;">
+      <h4>Laos: China's fiscal hostage</h4>
+      <p>Over 50% of external debt owed to Chinese creditors. Debt stabilisation depends entirely on continued ad-hoc deferrals. The S&amp;P positive outlook reflects genuine improvement from the 131% peak; but the IMF's "in debt distress" designation reflects the reality that any withdrawal of Chinese forbearance triggers an immediate liquidity crisis. Kip stabilisation is real but reserves remain critically thin at $2.6B.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#378ADD;">
+      <h4>Thailand's rating outlook</h4>
+      <p>Moody's revised Thailand's outlook to stable from negative in April 2026, citing reduced tariff risk and improving political stability — a welcome reprieve. However, Fitch remains on negative outlook and the structural picture is unchanged: public debt at 64.8% of GDP and rising, GDP growth slowing to ~1.6% in 2026, and the Hormuz shock stalling Rayong Olefins while requiring diesel caps. Moody's own forecasts show government debt climbing to 62% of GDP by 2028, weaker than most Baa1-rated peers.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#7F77DD;">
+      <h4>Philippines: the split signal</h4>
+      <p>S&amp;P positive (Nov 2025) and Fitch negative (Apr 2026) represent a genuine analytical disagreement. S&amp;P sees long-run growth and improving revenue effort. Fitch focuses on the near-term: 98% ME crude dependence, petrol +76%, debt at a 20-year high, and $107B in reserves being drawn down. The outcome depends on how quickly Hormuz resolves and whether the fiscal consolidation path holds.</p>
+    </div>
+    <div class="conclusion-card" style="--ca:#C47F0A;">
+      <h4>Cambodia: low debt, structural trap</h4>
+      <p>26.6% debt looks like the cleanest balance sheet in the group. But the garment/footwear sector — 80% of exports — faces a 49% US tariff with no deal in sight. China accounts for 70%+ of FDI, leaving Cambodia with the least geopolitical optionality of any country here. Moody's revised Cambodia's outlook to stable from negative in April 2026, but at B2 it remains sub-investment grade with limited access to international capital markets.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources">
+<div class="container">
+  <div class="sec-label">Section 6</div>
+  <h2>Sources &amp; Methodology</h2>
+  <div class="sources-grid">
+    <div class="source-block">
+      <h4>Debt data</h4>
+      <p>IMF Article IV Consultations (2025–26 Board): Malaysia (Feb 2026), Indonesia (Jan 2026), Vietnam (Sep 2025), Thailand (Feb 2026), Laos (Dec 2025), Philippines (Nov 2025), Cambodia (Nov 2025). Philippines end-2025: Bureau of Treasury. Malaysia broader public sector: MoF Fiscal Outlook 2026. Indonesia: MoF APBN Kita Jun 2025. Cambodia: IMF DSA (Country Report 25/022).</p>
+    </div>
+    <div class="source-block">
+      <h4>Credit ratings</h4>
+      <p>Moody's: Indonesia Baa2 Neg (Feb 2026), Thailand Baa1 Stable (Apr 2026), Philippines Baa2 Stable, Malaysia A3 Stable, Vietnam Ba2 Stable (Jun 2025), Cambodia B2 Stable (Apr 2026), Laos Caa2 Stable. S&amp;P: Philippines BBB+ Pos (Nov 2025), Laos CCC+ Pos (Oct 2025), Vietnam BB+ Stable (Aug 2025), Malaysia A− Stable, Indonesia BBB Stable, Thailand BBB+ Stable. Fitch: Indonesia BBB Neg (Mar 2026), Philippines BBB Neg (Apr 2026), Thailand BBB+ Neg, Vietnam BB+ Stable (Jun 2025), Laos CCC+ Stable (Oct 2025), Malaysia BBB+ Stable (Dec 2025).</p>
+    </div>
+    <div class="source-block">
+      <h4>Reserves &amp; currency</h4>
+      <p>Thailand: Bank of Thailand (Feb 2026, $294B). Malaysia: BNM (Feb 2026, $128B). Philippines: BSP (Jan 2026, $112.5B; Mar 2026, $107B). Indonesia: Bank Indonesia (May 2026, $145B). Vietnam: IMF / State Bank of Vietnam (Dec 2025, $84B). Cambodia: National Bank of Cambodia via CEIC (Dec 2025, $19.5B). Laos: AMRO (Jun 2025, $2.6B). Currency YTD data: ADB Asian Bonds Online / US Treasury (Nov 2025).</p>
+    </div>
+    <div class="source-block">
+      <h4>Hormuz &amp; energy</h4>
+      <p>IEA Strait of Hormuz briefing (2025); Carra Globe (May 2026); Gulf News ASEAN energy security (Apr 2026); China Global South Project LNG (Mar 2026); Time / Al Jazeera (Mar 2026); Bloomberg (Mar 2026); IEEFA (May 2026); Allianz GI (Mar 2026); ORF Middle East energy stress; Fulcrum.sg Malaysia subsidy (Mar 2026); FULCRUM Indonesia energy transition (Apr 2026); IESR Indonesia subsidy outlook.</p>
+    </div>
+    <div class="source-block">
+      <h4>Trade &amp; tariffs</h4>
+      <p>Lowy Institute (2025); CSIS Southeast Asia navigates Trump (Oct 2025); East Asia Forum (Sep 2025); NUS LKY School ASEAN–US–China trade (May 2025); McKinsey MGI Geopolitics and Geometry of Global Trade 2026 (Mar 2026); SE Asia Public Policy Institute Global Relations 2026 (Jan 2026).</p>
+    </div>
+    <div class="source-block">
+      <h4>Methodology</h4>
+      <p>Rating scores: simple average of Moody's, S&amp;P, Fitch on 1–21 scale (Caa2≈2; CCC+≈3; Ba2=7; BB+=8; Baa3=9; Baa2=10; Baa1=11; A3/A−=13). Cambodia: Moody's B2 only (score ~4). Oil shock stress: +1.5–4pp debt/GDP assuming $100+ oil for 12 months, anchored to MoF disclosures. Definitions: federal govt (MY, ID); PPG (VN, LA, KH); general govt (TH); national govt (PH).</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<footer>
+  <div class="inner">
+    <span>Southeast Asia Monitor · June 2026</span>
+    <span>IMF · Moody's · S&amp;P · Fitch · Central banks · IEA · World Bank · Bureau of Treasury PH · BNM · BI</span>
+  </div>
+</footer>
+
+<script>
+const C = ['Malaysia','Indonesia','Vietnam','Thailand','Laos','Philippines','Cambodia','Brunei','Timor-Leste'];
+// Country colour ramp: single blue hue, dark→light, ordered by country index
+// Malaysia, Indonesia, Vietnam, Thailand, Laos, Philippines, Cambodia, Brunei, Timor-Leste
+// Ordered by visual priority (debt level / risk prominence → darker = more prominent)
+// Laos darkest (highest debt/risk), Timor-Leste lightest (unrated/special case)
+const COL_MAP = {
+  'Malaysia':    '#1A4F8A',
+  'Indonesia':   '#1E6BB5',
+  'Vietnam':     '#2E85CC',
+  'Thailand':    '#0B3D6B',
+  'Laos':        '#0A2647',
+  'Philippines': '#3E9AD4',
+  'Cambodia':    '#5EB0DC',
+  'Brunei':      '#8FCCE8',
+  'Timor-Leste': '#BFE3F4',
+};
+const COL = C.map(c => COL_MAP[c]);
+const YRS = [2019,2020,2021,2022,2023,2024,2025];
+const SER = {
+  Malaysia:     [52.4,62.0,63.3,60.1,64.3,64.6,null],
+  Indonesia:    [33.7,42.9,44.4,45.3,43.0,39.8,null],
+  Vietnam:      [43.0,44.0,43.0,38.0,34.3,31.3,null],
+  Thailand:     [41.5,50.3,58.5,60.3,61.1,62.2,64.8],
+  Laos:         [65.0,90.0,105.0,131.0,117.0,100.0,82.0],
+  Philippines:  [39.6,53.9,58.1,60.9,58.3,60.7,63.2],
+  Cambodia:     [21.0,33.0,35.0,33.0,30.0,26.6,null],
+  Brunei:       [2.7,2.8,2.7,2.7,2.6,2.3,null],
+  'Timor-Leste':[null,null,null,null,null,null,null], // no conventional debt; Petroleum Fund state
+};
+const LATEST   = [64.6,39.8,31.3,64.8,82.0,63.2,26.6,2.3,null];
+const STRESSED = [68.0,43.0,34.0,67.0,84.0,66.0,28.0,2.5,null];
+
+function showTab(btn,id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+Chart.defaults.font.family="'Inter','Helvetica Neue',Arial,sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.color='#888780';
+
+// ── Rating grouped bar chart ───────────────────────────────────────────────
+// Scale: Aaa/AAA=21 … A1=18,A2=17,A3=16 … Baa1=14,Baa2=13,Baa3=12
+// BBB+=14,BBB=13,BBB-=12 … Ba1=11,Ba2=10,Ba3=9 … B1=8,B2=7,B3=6
+// Caa1=5,Caa2=4,Caa3=3 … Ca=2,C=1. CCC+(S&P/Fitch)≈4. null = not rated.
+const RATING_LABELS_Y = {
+  1:'C',2:'Ca/CC',3:'Caa3/CCC',4:'Caa2/CCC+',5:'Caa1/CCC+',
+  6:'B3/B−',7:'B2/B',8:'B1/B+',9:'Ba3/BB−',10:'Ba2/BB',11:'Ba1/BB+',
+  12:'Baa3/BBB−',13:'Baa2/BBB',14:'Baa1/BBB+',15:'A3/A−',16:'A2/A',
+  17:'A1/A+',18:'Aa3/AA−',19:'Aa2/AA',20:'Aa1/AA+',21:'Aaa/AAA'
+};
+// Countries ordered high→low by Moody's
+// BN:A2=17, MY:A3=16, TH:Baa1=14, PH:Baa2=13, ID:Baa2=13, VN:Ba2=10, KH:B2=7, LA:Caa2=4, TL:NR=null
+const RG_CTRIES = ['Brunei','Malaysia','Thailand','Philippines','Indonesia','Vietnam','Cambodia','Laos','Timor-Leste'];
+const RG_MOODYS = [17,  16,  14,  13,  13,  10,  7,   4,    null];
+const RG_SP     = [null,15,  14,  14,  13,   8,  null, 4,    null];
+const RG_FITCH  = [null,14,  14,  13,  13,   8,  null, 4,    null];
+
+new Chart(document.getElementById('ratingGroupChart'), {
+  type: 'bar',
+  data: {
+    labels: RG_CTRIES,
+    datasets: [
+      {
+        label: "Moody's",
+        data: RG_MOODYS,
+        backgroundColor: '#1B3A6B',
+        borderRadius: 3,
+        borderSkipped: false,
+        barPercentage: 0.85,
+        categoryPercentage: 0.75,
+      },
+      {
+        label: 'S&P',
+        data: RG_SP,
+        backgroundColor: '#4A7FB5',
+        borderRadius: 3,
+        borderSkipped: false,
+        barPercentage: 0.85,
+        categoryPercentage: 0.75,
+      },
+      {
+        label: 'Fitch',
+        data: RG_FITCH,
+        backgroundColor: '#8EB4D4',
+        borderRadius: 3,
+        borderSkipped: false,
+        barPercentage: 0.85,
+        categoryPercentage: 0.75,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            if (ctx.parsed.y === null) return ` ${ctx.dataset.label}: Not rated`;
+            const label = RATING_LABELS_Y[ctx.parsed.y] || ctx.parsed.y;
+            return ` ${ctx.dataset.label}: ${label}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: { font: { size: 11 }, color: '#888780' }
+      },
+      y: {
+        min: 0,
+        max: 18,
+        grid: { color: '#E2E0D8', lineWidth: 0.5 },
+        ticks: {
+          stepSize: 1,
+          color: '#888780',
+          font: { size: 10 },
+          callback: v => RATING_LABELS_Y[v] || ''
+        }
+      }
+    }
+  },
+  plugins: [{
+    afterDraw(chart) {
+      // Draw IG floor line at y=12 (BBB−/Baa3)
+      const {ctx, scales: {y, x}} = chart;
+      const yPos = y.getPixelForValue(12);
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#888780';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x.left, yPos);
+      ctx.lineTo(x.right, yPos);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#888780';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.fillText('IG floor', x.right + 4, yPos + 3);
+      ctx.restore();
+    }
+  }]
+});
+// ── Blue ramp for debt charts (ordered by debt level: Laos darkest → Cambodia lightest)
+// Order in C array: Malaysia,Indonesia,Vietnam,Thailand,Laos,Philippines,Cambodia,Brunei,Timor-Leste
+const DEBT_RAMP = {
+  'Malaysia':     '#1E6BB5',
+  'Indonesia':    '#4A9FD4',
+  'Vietnam':      '#6FB8DC',
+  'Thailand':     '#154F8A',
+  'Laos':         '#0B2C54',
+  'Philippines':  '#2E85CC',
+  'Cambodia':     '#96CDE6',
+  'Brunei':       '#C0E2F0',
+  'Timor-Leste':  '#E2F3FA',
+};
+
+// Trend chart — exclude Brunei and Timor-Leste (near-zero / no formal debt)
+const TREND_C = ['Laos','Thailand','Malaysia','Philippines','Indonesia','Vietnam','Cambodia'];
+const TREND_COL = TREND_C.map(c=>DEBT_RAMP[c]);
+new Chart(document.getElementById('trendChart'),{
+  type:'line',
+  data:{labels:YRS,datasets:TREND_C.map((c,i)=>({
+    label:c,data:SER[c],
+    borderColor:TREND_COL[i],
+    backgroundColor:TREND_COL[i]+'15',
+    borderWidth:c==='Laos'?2.5:1.6,
+    pointRadius:2.5,tension:0.3,spanGaps:false
+  }))},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y!==null?c.parsed.y.toFixed(1)+'%':'n/a'}`}}},
+    scales:{
+      x:{grid:{color:'#E2E0D8',lineWidth:0.5}},
+      y:{min:15,max:148,grid:{color:'#E2E0D8',lineWidth:0.5},ticks:{callback:v=>v+'%'}}
+    }
+  }
+});
+
+// Debt drivers mini-cards
+const DRIVERS = [
+  {c:'Malaysia',    col:'#1E6BB5', icon:'📊', driver:'Structural fiscal deficit',    detail:'Operating expenditure exceeds revenue every year. COVID-19 stimulus (RM305B), chronic underfunding of development via borrowing, rising debt service charges (DSC:revenue ratio >15%), and fuel subsidies averaging RM50B+/yr.'},
+  {c:'Thailand',    col:'#154F8A', icon:'🏥', driver:'COVID stimulus + social spend', detail:'Pandemic response drove debt from 41% to 50% in one year. Weak revenue mobilisation, ageing-related social spending growth, and persistent infrastructure investment with limited fiscal consolidation since.'},
+  {c:'Philippines', col:'#2E85CC', icon:'🦠', driver:'Pandemic peak deficit (8.6% GDP)',detail:'COVID-19 drove the largest single fiscal shock in Philippine history. "Build, Better, More" infrastructure spending sustains deficits. Debt service charges rising as 2020–21 borrowings mature.'},
+  {c:'Indonesia',   col:'#4A9FD4', icon:'⚡', driver:'Energy subsidies + COVID',      detail:'2020 pandemic response pushed deficit to 6.1% GDP. Energy subsidies exceed IDR 200T/yr (2.3% GDP). Partially offset by commodity windfall 2022–23. Danantara below-the-line activity a growing concern.'},
+  {c:'Vietnam',     col:'#6FB8DC', icon:'📉', driver:'Fiscal discipline (declining)',  detail:'The outlier — debt fell from 48% to 31% since 2016 through expenditure restraint and strong GDP growth. Tight budget management despite COVID. Banking sector NPLs remain a contingent liability.'},
+  {c:'Cambodia',    col:'#96CDE6', icon:'🏗', driver:'Concessional infrastructure loans',detail:'External loans from ADB, World Bank, China fund roads, energy, and ports. Revenue base is thin due to extensive tax incentives for FDI. Real estate NPLs (~7.2%) are the key contingent risk.'},
+  {c:'Laos',        col:'#0B2C54', icon:'🛤', driver:'BRI railway + hydropower debt', detail:'$6B Laos-China Railway and billions more in hydropower projects ("Battery of SE Asia" strategy) overwhelmed the small economy. China holds >50% of external debt. IMF: in debt distress.'},
+  {c:'Brunei',      col:'#0B7A75', icon:'🛢', driver:'O&G revenue decline (no formal debt)',detail:'Formal debt near-zero. But fiscal deficit ~12.5% GDP funded by Brunei Investment Agency drawdowns. Long-term risk: O&G revenues declining without a diversified tax base or capital markets development.'},
+  {c:'Timor-Leste', col:'#888780', icon:'💰', driver:'Petroleum Fund depletion risk', detail:'Minimal external debt but −43.5% fiscal deficit funded entirely by Petroleum Fund (~$18B). At current pace, fund depletes in 15–20 years. Greater Sunrise gas field is the only structural solution.'},
+];
+const dd = document.getElementById('debt-drivers');
+DRIVERS.forEach(d=>{
+  dd.innerHTML+=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0.9rem 1rem;border-top:3px solid ${d.col};">
+    <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;">${d.c}</div>
+    <div style="font-size:11.5px;font-weight:500;color:${d.col};margin-bottom:6px;">${d.icon} ${d.driver}</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.6;">${d.detail}</div>
+  </div>`;
+});
+
+// Reserves chart
+const resOrder=[
+  {c:'Thailand',v:294,col:'#378ADD'},
+  {c:'Malaysia',v:128,col:'#185FA5'},
+  {c:'Indonesia',v:145,col:'#1D9E75'},
+  {c:'Philippines',v:107,col:'#7F77DD'},
+  {c:'Vietnam',v:84,col:'#5DCAA5'},
+  {c:'Cambodia',v:19.5,col:'#C47F0A'},
+  {c:'Brunei',v:4,col:'#0B7A75'},
+  {c:'Laos',v:2.6,col:'#E24B4A'},
+  {c:'Timor-Leste',v:0.8,col:'#888780'},
+].sort((a,b)=>b.v-a.v);
+new Chart(document.getElementById('reservesChart'),{
+  type:'bar',
+  data:{labels:resOrder.map(x=>x.c),datasets:[{data:resOrder.map(x=>x.v),backgroundColor:resOrder.map(x=>x.col),borderRadius:4,borderSkipped:false}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` USD ${c.parsed.x}B`}}},
+    scales:{
+      x:{grid:{color:'#E2E0D8',lineWidth:0.5},ticks:{callback:v=>'$'+v+'B'}},
+      y:{grid:{display:false}}
+    }
+  }
+});
+
+// Currency chart (grouped: import cover + currency YTD)
+const curCtries=['Thailand','Malaysia','Philippines','Indonesia','Vietnam','Cambodia','Brunei','Laos','Timor-Leste'];
+const importCover=[6.6,5.5,7.5,6.6,3.5,6.0,8.0,3.1,4.0];
+const curYTD=[6.15,8.15,-2.04,-3.5,-3.28,0.3,4.88,0.65,0];
+const curCols=['#378ADD','#185FA5','#7F77DD','#1D9E75','#5DCAA5','#C47F0A','#0B7A75','#E24B4A','#888780'];
+new Chart(document.getElementById('currencyChart'),{
+  type:'bar',
+  data:{
+    labels:curCtries,
+    datasets:[
+      {label:'Import cover (months, left)',data:importCover,backgroundColor:curCols,borderRadius:3,borderSkipped:false,yAxisID:'y'},
+      {label:'Currency vs USD YTD % (right)',data:curYTD,backgroundColor:curYTD.map(v=>v>=0?'#1D9E7580':'#E24B4A80'),borderColor:curYTD.map(v=>v>=0?'#1D9E75':'#E24B4A'),borderWidth:1.5,borderRadius:3,borderSkipped:false,yAxisID:'y2',type:'bar'}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,padding:12,color:'#888780'}},tooltip:{callbacks:{label:c=>{if(c.datasetIndex===0) return ` Import cover: ${c.parsed.y} months`;return ` Currency YTD: ${c.parsed.y>0?'+':''}${c.parsed.y}%`;}}},},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:10}}},
+      y:{min:0,max:10,position:'left',grid:{color:'#E2E0D8',lineWidth:0.5},ticks:{callback:v=>v+' mo'}},
+      y2:{min:-6,max:10,position:'right',grid:{display:false},ticks:{callback:v=>(v>=0?'+':'')+v+'%'}}
+    }
+  }
+});
+
+// Tariff chart — Brunei and Timor-Leste have negligible US trade surplus; not subject to reciprocal tariffs
+const tC=['Vietnam','Thailand','Indonesia','Malaysia','Philippines','Laos','Cambodia'];
+const tA=[46,36,34,24,17,48,49];
+const tE=[19,16,19,11,17,48,49];
+const tCol=tC.map(c=>COL[C.indexOf(c)]);
+new Chart(document.getElementById('tariffChart'),{
+  type:'bar',
+  data:{labels:tC,datasets:[
+    {label:'Announced Apr 2025',data:tA,backgroundColor:'#F09595',borderRadius:3,borderSkipped:false},
+    {label:'Post-deal effective',data:tE,backgroundColor:tCol,borderRadius:3,borderSkipped:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,padding:12,color:'#888780'}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.parsed.y}%`}}},
+    scales:{x:{grid:{display:false}},y:{min:0,max:60,grid:{color:'#E2E0D8',lineWidth:0.5},ticks:{callback:v=>v+'%'}}}
+  }
+});
+
+// Exposure bars
+[{name:'Philippines',val:95,color:'#E24B4A'},{name:'Vietnam',val:88,color:'#E24B4A'},
+ {name:'Thailand',val:78,color:'#BA7517'},{name:'Malaysia',val:68,color:'#BA7517'},
+ {name:'Indonesia',val:60,color:'#BA7517'},{name:'Cambodia',val:35,color:'#C47F0A'},
+ {name:'Timor-Leste',val:30,color:'#888780'},{name:'Laos',val:28,color:'#639922'},
+ {name:'Brunei',val:10,color:'#0B7A75'}
+].forEach(e=>{
+  document.getElementById('exposure-bars').innerHTML+=`
+    <div class="risk-row">
+      <div class="risk-label">${e.name}</div>
+      <div class="risk-track"><div class="risk-fill" style="width:${e.val}%;background:${e.color};"></div></div>
+      <div class="risk-val">${e.val}</div>
+    </div>`;
+});
+
+// Subsidy bars
+[{name:'Malaysia',after:'RM 4–7B/mo',bpct:7,apct:100,color:'#E24B4A'},
+ {name:'Philippines',after:'Petrol +76%',bpct:5,apct:90,color:'#E24B4A'},
+ {name:'Vietnam',after:'Prices +19%',bpct:10,apct:50,color:'#BA7517'},
+ {name:'Indonesia',after:'+IDR 6.7T/$1',bpct:20,apct:70,color:'#BA7517'},
+ {name:'Thailand',after:'Output cuts',bpct:15,apct:42,color:'#378ADD'},
+ {name:'Cambodia',after:'Pass-through',bpct:5,apct:20,color:'#C47F0A'},
+ {name:'Laos',after:'Indirect only',bpct:5,apct:15,color:'#639922'},
+ {name:'Brunei',after:'Revenue windfall',bpct:5,apct:8,color:'#0B7A75'},
+ {name:'Timor-Leste',after:'Minor oil user',bpct:5,apct:10,color:'#888780'}
+].forEach(s=>{
+  document.getElementById('subsidy-bars').innerHTML+=`
+    <div class="fbar-row">
+      <div class="fbar-label">${s.name}</div>
+      <div class="fbar-track">
+        <div class="fbar-fill" style="width:${s.bpct}%;background:${s.color};opacity:0.35;position:absolute;"></div>
+        <div class="fbar-fill" style="width:${s.apct}%;background:${s.color};"></div>
+      </div>
+      <div class="fbar-val">${s.after}</div>
+    </div>`;
+});
+
+// Reserve import cover bars
+[{c:'Brunei',v:8.0,col:'#0B7A75'},{c:'Philippines',v:7.5,col:'#7F77DD'},
+ {c:'Thailand',v:6.6,col:'#378ADD'},{c:'Indonesia',v:6.6,col:'#1D9E75'},
+ {c:'Cambodia',v:6.0,col:'#C47F0A'},{c:'Malaysia',v:5.5,col:'#185FA5'},
+ {c:'Timor-Leste',v:4.0,col:'#888780'},{c:'Vietnam',v:3.5,col:'#5DCAA5'},
+ {c:'Laos',v:3.1,col:'#E24B4A'}
+].forEach(r=>{
+  const pct=Math.min(r.v/10*100,100);
+  const warn=r.v<=3.5;
+  document.getElementById('reserve-bars').innerHTML+=`
+    <div class="resbar-row">
+      <div class="resbar-label">${r.c}</div>
+      <div class="resbar-track"><div class="resbar-fill" style="width:${pct}%;background:${r.col};"></div></div>
+      <div class="resbar-val">${r.v} months${warn?' ⚠':''}${r.v<=3.2?' (near floor)':''}</div>
+    </div>`;
+});
+</script>
+</body>
+</html>
